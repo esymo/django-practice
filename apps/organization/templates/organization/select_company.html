@@ -1,0 +1,55 @@
+{% extends "core/base.html" %}
+
+{% block content %}
+<div class="container py-4" style="direction: rtl;">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="page-title mb-1"> انتخاب شرکت </h2>
+        </div>
+
+    </div>
+    <!-- eh_journal_information -->
+    <div class="card shadow-sm mb-4" style="direction: rtl;">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <h2>انتخاب شرکت فعال</h2>
+
+                    {% if messages %}
+                    {% for message in messages %}
+                    <p>{{ message }}</p>
+                    {% endfor %}
+                    {% endif %}
+
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- eh_ journal_lines-->
+    <div class="card shadow-sm" style="direction: rtl;">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                {% if memberships %}
+                <form method="post" style="margin-bottom: 20px;margin-right: 20px;">
+                    {% csrf_token %}
+                    <label for="company_id">شرکت موردنظر:</label>
+                    <select name="company_id" id="company_id" required class="text-danger small mt-5">
+                        {% for membership in memberships %}
+                        <option value="{{ membership.company.id }}">
+                            {{ membership.company.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                    <input type="hidden" name="next" value="{{ request.GET.next|default:'/' }}">
+
+                    <button type="submit" class="btn btn-danger">انتخاب شرکت</button>
+                </form>
+                {% else %}
+                <p>شما در حال حاضر عضویت فعالی در هیچ شرکتی ندارید.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

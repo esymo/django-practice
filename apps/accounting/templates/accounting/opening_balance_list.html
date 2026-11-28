@@ -1,0 +1,97 @@
+{% extends "core/base.html" %}
+
+{% block content %}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="page-title mb-1">
+                مانده‌های افتتاحیه
+            </h2>
+
+            <p class="text-muted mb-0">
+                فهرست مانده‌های افتتاحیه شرکت فعال
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'opening_balance_create' %}" class="btn btn-primary">
+                ثبت مانده افتتاحیه
+            </a>
+            <a href="{% url 'journal_entry_list' %}" class="btn btn-outline-secondary">
+                اسناد حسابداری
+            </a>
+        </div>
+    </div>
+    <div class="card shadow-sm">
+        <div class="card-body">
+            {% if opening_balances %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>
+                                تاریخ
+                            </th>
+                            <th>
+                                سال مالی
+                            </th>
+                            <th>
+                                شرح
+                            </th>
+                            <th>
+                                تعداد ردیف
+                            </th>
+                            <th>
+                                جمع بدهکار
+                            </th>
+                            <th>
+                                جمع بستانکار
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for opening_balance in opening_balances %}
+                        <tr>
+                            <td>
+                                {{ opening_balance.date }}
+                            </td>
+                            <td>
+                                {{ opening_balance.fiscal_year.name }}
+                            </td>
+                            <td>
+                                <a href="{% url 'opening_balance_detail' opening_balance.id %}">
+                                    {{ opening_balance.description }}
+                                </a>
+                            </td>
+                            <td>
+                                {{ opening_balance.lines.all|length }}
+                            </td>
+                            <td>
+                                {{ opening_balance.total_debit|floatformat:2 }}
+                            </td>
+                            <td>
+                                {{ opening_balance.total_credit|floatformat:2 }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <h5>
+                    مانده افتتاحیه‌ای وجود ندارد.
+                </h5>
+                <p class="text-muted">
+                    هنوز مانده افتتاحیه‌ای برای شرکت فعال ثبت نشده است.
+                </p>
+                <a href="{% url 'opening_balance_create' %}" class="btn btn-primary">
+                    ثبت اولین مانده افتتاحیه
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}

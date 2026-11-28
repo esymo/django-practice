@@ -1,0 +1,63 @@
+{% extends "core/base.html" %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+
+            <div class="card border-danger">
+
+                <div class="card-header text-danger">
+                    <h4 class="mb-0">حذف سال مالی</h4>
+                </div>
+
+                <div class="card-body">
+
+                    <p>
+                        آیا از حذف سال مالی
+                        <strong>{{ fiscal_year.name }}</strong>
+                        مطمئن هستید؟
+                    </p>
+
+                    <div class="alert alert-warning">
+                        این عملیات قابل بازگشت نیست.
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+
+                        <div class="form-check mb-3">
+                            {{ form.confirm }}
+                            <label class="form-check-label">
+                                حذف این سال مالی را تأیید می‌کنم.
+                            </label>
+                        </div>
+
+                        {% for error in form.confirm.errors %}
+                        <div class="text-danger small mb-3">
+                            {{ error }}
+                        </div>
+                        {% endfor %}
+
+                        <button type="submit" class="btn btn-danger">
+                            حذف سال مالی
+                        </button>
+
+                        <a href="{% url 'fiscal_year_list' %}" class="btn btn-secondary">
+                            انصراف
+                        </a>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,125 @@
+{% extends "core/base.html" %}
+
+{% block content %}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="page-title mb-1">
+                جزئیات مانده افتتاحیه
+            </h2>
+            <p class="text-muted mb-0">
+                {{ opening_balance.description }}
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'opening_balance_list' %}" class="btn btn-outline-secondary">
+                بازگشت به لیست
+            </a>
+            <a href="{% url 'opening_balance_create' %}" class="btn btn-primary">
+                ثبت مانده افتتاحیه
+            </a>
+        </div>
+    </div>
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <div class="text-muted small">
+                        سال مالی
+                    </div>
+                    <div class="fw-semibold">
+                        {{ opening_balance.fiscal_year.name }}
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="text-muted small">
+                        تاریخ
+                    </div>
+                    <div class="fw-semibold">
+                        {{ opening_balance.date }}
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="text-muted small">
+                        شرح
+                    </div>
+                    <div class="fw-semibold">
+                        {{ opening_balance.description }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h5 class="mb-4">
+                ردیف‌های مانده افتتاحیه
+            </h5>
+            {% if opening_balance.lines.all %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>
+                                حساب
+                            </th>
+                            <th>
+                                شرح
+                            </th>
+                            <th>
+                                بدهکار
+                            </th>
+                            <th>
+                                بستانکار
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for line in opening_balance.lines.all %}
+                        <tr>
+                            <td>
+                                <strong>
+                                    {{ line.account.code }}
+                                </strong>
+                                -
+                                {{ line.account.name }}
+                            </td>
+                            <td>
+                                {{ line.description|default:"-" }}
+                            </td>
+                            <td>
+                                {{ line.debit|floatformat:2 }}
+                            </td>
+                            <td>
+                                {{ line.credit|floatformat:2 }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr class="table-light">
+                            <th colspan="2">
+                                جمع
+                            </th>
+                            <th>
+                                {{ total_debit|floatformat:2 }}
+                            </th>
+                            <th>
+                                {{ total_credit|floatformat:2 }}
+                            </th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-4">
+                <p class="text-muted mb-0">
+                    هیچ ردیفی برای این مانده افتتاحیه ثبت نشده است.
+                </p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

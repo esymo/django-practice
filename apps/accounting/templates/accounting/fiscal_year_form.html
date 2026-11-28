@@ -1,0 +1,120 @@
+{% extends "core/base.html" %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <div class="row justify-content-center">
+
+        <div class="col-md-7">
+
+            <div class="card">
+
+                <div class="card-header">
+                    <h4 class="mb-0">ایجاد سال مالی</h4>
+                </div>
+
+                <div class="card-body">
+
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {% for error in form.non_field_errors %}
+                        <div>{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <form method="post">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label class="form-label">
+                                نام سال مالی
+                            </label>
+
+                            {{ form.name }}
+
+                            {% for error in form.name.errors %}
+                            <div class="text-danger small">
+                                {{ error }}
+                            </div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="row">
+
+                            <div class="col-md-6 mb-3">
+
+                                <label class="form-label">
+                                    تاریخ شروع
+                                </label>
+
+                                {{ form.start_date }}
+
+                                {% for error in form.start_date.errors %}
+                                <div class="text-danger small">
+                                    {{ error }}
+                                </div>
+                                {% endfor %}
+
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+
+                                <label class="form-label">
+                                    تاریخ پایان
+                                </label>
+
+                                {{ form.end_date }}
+
+                                {% for error in form.end_date.errors %}
+                                <div class="text-danger small">
+                                    {{ error }}
+                                </div>
+                                {% endfor %}
+
+                            </div>
+
+                        </div>
+
+                        <div class="form-check mb-4">
+
+                            {{ form.is_active }}
+
+                            <label class="form-check-label">
+                                سال مالی فعال باشد
+                            </label>
+
+                            {% for error in form.is_active.errors %}
+                            <div class="text-danger small">
+                                {{ error }}
+                            </div>
+                            {% endfor %}
+
+                        </div>
+
+                        <div class="d-flex gap-2">
+
+                            <button type="submit" class="btn btn-primary">
+                                ذخیره
+                            </button>
+
+                            <a href="{% url 'fiscal_year_list' %}" class="btn btn-secondary">
+                                انصراف
+                            </a>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
