@@ -1,5 +1,6 @@
 
 from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth.decorators import login_required
 from .models import Product
 from .forms import ProductForm
 
@@ -13,7 +14,7 @@ def home(request):
         {"products": products}
     )
 
-
+@login_required
 def product_list(request):
     products = Product.objects.all()
 
@@ -24,7 +25,7 @@ def product_list(request):
     )
 
 
-
+@login_required
 def product_create(request):
 
     if request.method == "POST":
@@ -44,7 +45,7 @@ def product_create(request):
     )
 
 
-
+@login_required
 def product_edit(request, pk):
 
     product = get_object_or_404(Product, pk=pk)
@@ -65,7 +66,7 @@ def product_edit(request, pk):
         {"form": form}
     )
 
-
+@login_required
 def product_delete(request, pk):
 
     product = get_object_or_404(Product, pk=pk)

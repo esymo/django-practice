@@ -1,0 +1,41 @@
+{% extends "core/base.html" %}
+
+{% block title %}
+{% block management_title %}مدیریت سیستم{% endblock %}
+{% endblock %}
+
+{% block navbar %}
+<nav class="navbar navbar-dark bg-dark">
+    <div class="container">
+
+        <a class="navbar-brand fw-bold" href="/">
+            مدیریت سیستم
+        </a>
+
+        <div class="d-flex align-items-center gap-2">
+
+            <a href="{% url 'product_list' %}" class="btn btn-outline-light btn-sm">
+                محصولات
+            </a>
+
+            <a href="{% url 'organization:user_list' %}" class="btn btn-outline-light btn-sm">
+                کاربران
+            </a>
+
+            {% if current_company %}
+            <a href="{% url 'organization:select_company' %}" class="btn btn-outline-light btn-sm">
+                شرکت
+            </a>
+            {% endif %}
+
+            <form method="post" action="{% url 'organization:logout' %}" class="d-inline">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-warning btn-sm">
+                    خروج
+                </button>
+            </form>
+
+        </div>
+    </div>
+</nav>
+{% endblock %}

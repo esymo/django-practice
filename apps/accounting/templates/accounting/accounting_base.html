@@ -1,0 +1,44 @@
+{% extends "core/management_base.html" %}
+
+{% block title %}
+{% block accounting_title %}حسابداری{% endblock %}
+{% endblock %}
+
+{% block management_title %}
+حسابداری
+{% endblock %}
+
+{% block navbar %}
+<nav class="navbar navbar-dark bg-dark">
+    <div class="container">
+
+        <a class="navbar-brand fw-bold" href="{% url 'journal_entry_list' %}">
+            حسابداری
+        </a>
+
+        <div class="d-flex align-items-center gap-2">
+
+            <a href="{% url 'journal_entry_list' %}" class="btn btn-outline-light btn-sm">
+                اسناد حسابداری
+            </a>
+
+            <a href="{% url 'account_list' %}" class="btn btn-outline-light btn-sm">
+                حساب‌ها
+            </a>
+
+            <a href="{% url 'fiscal_year_list' %}" class="btn btn-outline-light btn-sm">
+                سال‌های مالی
+            </a>
+
+            <a href="{% url 'opening_balance_list' %}" class="btn btn-outline-light btn-sm">
+                مانده افتتاحیه
+            </a>
+
+            <a href="{% url 'home' %}" class="btn btn-outline-light btn-sm">
+                سایت فروشگاه
+            </a>
+
+        </div>
+    </div>
+</nav>
+{% endblock %}

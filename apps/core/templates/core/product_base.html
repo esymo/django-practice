@@ -1,0 +1,38 @@
+{% extends "core/management_base.html" %}
+
+{% block title %}
+{% block product_title %}مدیریت محصولات{% endblock %}
+{% endblock %}
+
+{% block management_title %}
+مدیریت محصولات
+{% endblock %}
+
+{% block navbar %}
+<nav class="navbar navbar-dark bg-dark">
+    <div class="container">
+
+        <a class="navbar-brand fw-bold" href="{% url 'product_list' %}">
+            مدیریت محصولات
+        </a>
+
+        <div class="d-flex align-items-center gap-2">
+
+            <a href="{% url 'product_list' %}" class="btn btn-outline-light btn-sm">
+                محصولات
+            </a>
+
+            <a href="{% url 'product_create' %}" class="btn btn-success btn-sm">
+                + محصول جدید
+            </a>
+            <a href="{% url 'journal_entry_list' %}" class="btn btn-success btn-sm">
+                حسابداری
+            </a>
+            <a href="{% url 'home' %}" class="btn btn-outline-light btn-sm">
+                سایت فروشگاه
+            </a>
+
+        </div>
+    </div>
+</nav>
+{% endblock %}

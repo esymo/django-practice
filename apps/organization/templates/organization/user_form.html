@@ -1,0 +1,58 @@
+{% extends "organization/organization_base.html" %}
+{% block title %}
+{% if is_edit %}
+ویرایش کاربر
+{% else %}
+ایجاد کاربر
+{% endif %}
+{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="mb-4">
+                    {% if is_edit %}
+                    ویرایش کاربر
+                    {% else %}
+                    ایجاد کاربر جدید
+                    {% endif %}
+                </h2>
+                <form method="post">
+                    {% csrf_token %}
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {{ form.non_field_errors }}
+                    </div>
+                    {% endif %}
+                    {% for field in form %}
+                    <div class="mb-3">
+                        <label class="form-label">
+                            {{ field.label }}
+                        </label>
+                        {{ field }}
+                        {% if field.errors %}
+                        <div class="text-danger small mt-1">
+                            {{ field.errors }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            {% if is_edit %}
+                            ذخیره تغییرات
+                            {% else %}
+                            ایجاد کاربر
+                            {% endif %}
+                        </button>
+                        <a href="{% url 'organization:user_list' %}" class="btn btn-outline-secondary">
+                            انصراف
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

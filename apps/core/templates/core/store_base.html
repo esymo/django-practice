@@ -1,0 +1,166 @@
+{% extends "core/base.html" %}
+
+{% block title %}
+{% block store_title %}فروشگاه{% endblock %}
+{% endblock %}
+
+
+{% block navbar %}
+
+<nav class="navbar navbar-dark bg-dark">
+    <div class="container">
+
+        <a class="navbar-brand fw-bold" href="{% url 'home' %}">
+            فروشگاه
+        </a>
+
+        <div class="d-flex align-items-center gap-2">
+
+            <a href="{% url 'home' %}" class="btn btn-outline-light btn-sm">
+                خانه
+            </a>
+
+            <a href="{% url 'product_list' %}" class="btn btn-outline-light btn-sm">
+                محصولات
+            </a>
+
+            {% if request.user.is_authenticated %}
+
+       
+
+            {% else %}
+
+            <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#loginModal">
+                ورود
+            </button>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+</nav>
+
+{% endblock %}
+
+
+{% block login_modal %}
+
+{% if not request.user.is_authenticated %}
+
+<div class="modal fade" id="loginModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    ورود به سیستم
+                </h5>
+
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+
+                <form id="loginForm" method="post" action="{% url 'organization:login' %}">
+
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label class="form-label">
+                            نام کاربری
+                        </label>
+
+                        <input type="text" name="username" class="form-control" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">
+                            رمز عبور
+                        </label>
+
+                        <input type="password" name="password" class="form-control" required>
+                    </div>
+
+                    <div id="loginError" class="alert alert-danger d-none"></div>
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        ورود
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% endif %}
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+{% if not request.user.is_authenticated %}
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const loginForm = document.getElementById("loginForm");
+
+    if (!loginForm) {
+        return;
+    }
+
+    loginForm.addEventListener("submit", async function (event) {
+
+        event.preventDefault();
+
+        const form = event.target;
+        const errorBox = document.getElementById("loginError");
+
+        errorBox.classList.add("d-none");
+
+        try {
+
+            const response = await fetch(
+                form.action,
+                {
+                    method: "POST",
+                    headers: {
+                        "X-CSRFToken":
+                            form.querySelector("[name=csrfmiddlewaretoken]").value,
+                        "X-Requested-With": "XMLHttpRequest"
+                    },
+                    body: new FormData(form)
+                }
+            );
+
+            const data = await response.json();
+
+            if (data.success) {
+                window.location.href = data.redirect || "/";
+                return;
+            }
+
+            errorBox.textContent = data.message;
+            errorBox.classList.remove("d-none");
+
+        } catch (error) {
+
+            errorBox.textContent =
+                "خطایی در ارتباط با سرور رخ داد.";
+
+            errorBox.classList.remove("d-none");
+        }
+
+    });
+
+});
+</script>
+
+{% endif %}
+
+{% endblock %}

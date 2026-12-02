@@ -12,6 +12,7 @@ from .models import (
 )
 
 
+
 @transaction.atomic
 def create_journal_entry(
     *,
@@ -22,56 +23,43 @@ def create_journal_entry(
     reference="",
     status=JournalEntry.EntryStatus.POSTED,
 ):
-    """
-    Create a balanced double-entry journal entry.
-
-    lines example:
-
-    [
-        {
-            "account": account,
-            "debit": Decimal("1000000"),
-            "credit": Decimal("0"),
-        },
-        {
-            "account": account,
-            "debit": Decimal("0"),
-            "credit": Decimal("1000000"),
-        },
-    ]
-    """
-
-    if not lines:
-        raise ValidationError("Journal entry must contain at least two lines.")
-
     if len(lines) < 2:
-        raise ValidationError("A journal entry requires at least two lines.")
+        raise ValidationError(
+            "A journal entry requires at least two lines."
+        )
+
+    # کنترل محدوده تاریخ سال مالی
+    if date < fiscal_year.start_date or date > fiscal_year.end_date:
+        raise ValidationError(
+            "تاریخ سند باید داخل محدوده سال مالی انتخاب‌شده باشد."
+        )
 
     total_debit = Decimal("0")
     total_credit = Decimal("0")
 
     for line in lines:
         account = line["account"]
-
-        if account.level != Account.AccountLevel.DETAIL:
-             raise ValidationError(
-            f"Account {account.code} - {account.name} "
-            "cannot be used directly in a journal entry."
-            )
-
-        if not account.is_active:
-             raise ValidationError(
-            f"Account {account.code} - {account.name} is inactive."
-             )
         debit = Decimal(str(line.get("debit", 0)))
         credit = Decimal(str(line.get("credit", 0)))
-        account = line["account"]
+
+        # کنترل تعلق حساب به شرکت سال مالی
+        if account.company_id != fiscal_year.company_id:
+            raise ValidationError(
+                f"حساب {account.code} - {account.name} "
+                "متعلق به شرکت انتخاب‌شده نیست."
+            )
 
         if account.level != Account.AccountLevel.DETAIL:
             raise ValidationError(
                 f"Account {account.code} - {account.name} "
-                 "cannot be used directly in a journal entry."
+                "cannot be used directly in a journal entry."
             )
+
+        if not account.is_active:
+            raise ValidationError(
+                f"Account {account.code} - {account.name} is inactive."
+            )
+
         if debit < 0 or credit < 0:
             raise ValidationError(
                 "Debit and credit amounts cannot be negative."
@@ -110,51 +98,46 @@ def create_journal_entry(
             account=line["account"],
             debit=Decimal(str(line.get("debit", 0))),
             credit=Decimal(str(line.get("credit", 0))),
-            description=line.get("description", "")
+            description=line.get("description", ""),
         )
-    if date < fiscal_year.start_date or date > fiscal_year.end_date:
-        raise ValidationError(
-        "تاریخ سند باید داخل محدوده سال مالی انتخاب‌شده باشد."
-    )
 
     return entry
+
+
 @transaction.atomic
-def create_opening_balance(*, fiscal_year, date, description, lines
+def create_opening_balance(
+    *,
+    fiscal_year,
+    date,
+    description,
+    lines,
 ):
-    """
-    Create a balanced opening balance.
-
-    lines example:
-
-    [
-        {
-            "account": account,
-            "debit": Decimal("5000000"),
-            "credit": Decimal("0"),
-        },
-        {
-            "account": account,
-            "debit": Decimal("0"),
-            "credit": Decimal("5000000"),
-        },
-    ]
-    """
-
-    if not lines:
-        raise ValidationError(
-            "Opening balance must contain at least two lines."
-        )
-
     if len(lines) < 2:
         raise ValidationError(
             "An opening balance requires at least two lines."
         )
 
+    # کنترل محدوده تاریخ سال مالی
+    if date < fiscal_year.start_date or date > fiscal_year.end_date:
+        raise ValidationError(
+            "تاریخ مانده افتتاحیه باید داخل محدوده سال مالی انتخاب‌شده باشد."
+        )
+
     total_debit = Decimal("0")
     total_credit = Decimal("0")
+    seen_accounts = set()
 
     for line in lines:
         account = line["account"]
+        debit = Decimal(str(line.get("debit", 0)))
+        credit = Decimal(str(line.get("credit", 0)))
+
+        # کنترل تعلق حساب به شرکت سال مالی
+        if account.company_id != fiscal_year.company_id:
+            raise ValidationError(
+                f"حساب {account.code} - {account.name} "
+                "متعلق به شرکت انتخاب‌شده نیست."
+            )
 
         if account.level != Account.AccountLevel.DETAIL:
             raise ValidationError(
@@ -166,9 +149,6 @@ def create_opening_balance(*, fiscal_year, date, description, lines
             raise ValidationError(
                 f"Account {account.code} - {account.name} is inactive."
             )
-
-        debit = Decimal(str(line.get("debit", 0)))
-        credit = Decimal(str(line.get("credit", 0)))
 
         if debit < 0 or credit < 0:
             raise ValidationError(
@@ -185,6 +165,25 @@ def create_opening_balance(*, fiscal_year, date, description, lines
                 "A line must have either debit or credit."
             )
 
+        # جلوگیری از تکرار یک حساب در همین مانده افتتاحیه
+        if account.pk in seen_accounts:
+            raise ValidationError(
+                f"حساب {account.code} - {account.name} "
+                "در این مانده افتتاحیه بیش از یک بار انتخاب شده است."
+            )
+
+        seen_accounts.add(account.pk)
+
+        # جلوگیری از ثبت مجدد مانده افتتاحیه برای حساب در همان سال مالی
+        if OpeningBalanceLine.objects.filter(
+            opening_balance__fiscal_year=fiscal_year,
+            account=account,
+        ).exists():
+            raise ValidationError(
+                f"برای حساب {account.code} - {account.name} "
+                f"در سال مالی {fiscal_year.name} قبلاً مانده افتتاحیه ثبت شده است."
+            )
+
         total_debit += debit
         total_credit += credit
 
@@ -193,16 +192,7 @@ def create_opening_balance(*, fiscal_year, date, description, lines
             f"Opening balance is not balanced. "
             f"Debit: {total_debit}, Credit: {total_credit}"
         )
-    for line in lines:
-        account = line["account"]
-        if OpeningBalanceLine.objects.filter(
-             opening_balance__fiscal_year=fiscal_year,
-             account=account,
-        ).exists():
-            raise ValidationError(
-                f"برای حساب {account.code} - {account.name} "
-                 f"در سال مالی {fiscal_year.name} قبلاً مانده افتتاحیه ثبت شده است."
-                )
+
     opening_balance = OpeningBalance.objects.create(
         fiscal_year=fiscal_year,
         date=date,
@@ -217,8 +207,5 @@ def create_opening_balance(*, fiscal_year, date, description, lines
             credit=Decimal(str(line.get("credit", 0))),
             description=line.get("description", ""),
         )
-    if date < fiscal_year.start_date or date > fiscal_year.end_date:
-        raise ValidationError(
-        "تاریخ مانده افتتاحیه باید داخل محدوده سال مالی انتخاب‌شده باشد."
-    )
+
     return opening_balance

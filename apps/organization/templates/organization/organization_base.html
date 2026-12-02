@@ -1,0 +1,44 @@
+{% extends "core/management_base.html" %}
+
+{% block title %}
+{% block organization_title %}مدیریت سازمان{% endblock %}
+{% endblock %}
+
+{% block management_title %}
+مدیریت سازمان
+{% endblock %}
+
+{% block navbar %}
+<nav class="navbar navbar-dark bg-dark">
+    <div class="container">
+
+        <a class="navbar-brand fw-bold" href="{% url 'organization:user_list' %}">
+            مدیریت سازمان
+        </a>
+
+        <div class="d-flex align-items-center gap-2">
+
+            <a href="{% url 'organization:user_list' %}" class="btn btn-outline-light btn-sm">
+                کاربران
+            </a>
+
+            <a href="{% url 'organization:select_company' %}" class="btn btn-outline-light btn-sm">
+                شرکت
+            </a>
+
+            <a href="{% url 'accounting:journal_entry_list' %}" class="btn btn-outline-light btn-sm">
+                حسابداری
+            </a>
+
+            <a href="{% url 'product_list' %}" class="btn btn-outline-light btn-sm">
+                محصولات
+            </a>
+
+            <a href="{% url 'home' %}" class="btn btn-outline-light btn-sm">
+                سایت فروشگاه
+            </a>
+
+        </div>
+    </div>
+</nav>
+{% endblock %}

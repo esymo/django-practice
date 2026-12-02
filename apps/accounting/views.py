@@ -165,9 +165,17 @@ def journal_entry_list(request):
     )
 
 def journal_entry_detail(request, pk):
+    current_company = CompanyContext.get_current_company()
+
+    if current_company is None:
+        messages.error(request, "شرکت فعالی انتخاب نشده است.")
+        return redirect("organization:select_company")
+
     entry = get_object_or_404(
-        JournalEntry.objects.prefetch_related(
-            "lines__account"
+        JournalEntry.objects
+        .prefetch_related("lines__account")
+        .filter(
+            fiscal_year__company=current_company,
         ),
         pk=pk,
     )
@@ -191,8 +199,18 @@ def journal_entry_detail(request, pk):
         },
     )
 def journal_entry_edit(request, pk):
+    current_company = CompanyContext.get_current_company()
+
+    if current_company is None:
+        messages.error(request, "شرکت فعالی انتخاب نشده است.")
+        return redirect("organization:select_company")
+
     entry = get_object_or_404(
-        JournalEntry.objects.prefetch_related("lines"),
+        JournalEntry.objects
+        .prefetch_related("lines")
+        .filter(
+            fiscal_year__company=current_company,
+        ),
         pk=pk,
     )
 
@@ -208,59 +226,77 @@ def journal_entry_edit(request, pk):
         line_formset = JournalEntryLineFormSet(request.POST)
 
         if entry_form.is_valid() and line_formset.is_valid():
-            lines = []
+            fiscal_year = entry_form.cleaned_data["fiscal_year"]
 
-            for form in line_formset:
-                cleaned = form.cleaned_data
-
-                if not cleaned:
-                    continue
-
-                account = cleaned.get("account")
-                debit = cleaned.get("debit") or Decimal("0")
-                credit = cleaned.get("credit") or Decimal("0")
-                description = cleaned.get("description", "")
-
-                if not account:
-                    continue
-
-                lines.append({
-                    "account": account,
-                    "debit": debit,
-                    "credit": credit,
-                    "description": description,
-                })
-
-            try:
-                entry.fiscal_year = entry_form.cleaned_data["fiscal_year"]
-                entry.date = entry_form.cleaned_data["date"]
-                entry.description = entry_form.cleaned_data["description"]
-                entry.reference = entry_form.cleaned_data["reference"]
-                entry.save()
-
-                entry.lines.all().delete()
-
-                for line in lines:
-                    JournalEntryLine.objects.create(
-                        journal_entry=entry,
-                        account=line["account"],
-                        debit=line["debit"],
-                        credit=line["credit"],
-                        description=line["description"],
-                    )
-
-                messages.success(
-                    request,
-                    "پیش‌نویس با موفقیت ویرایش شد."
+            if fiscal_year.company_id != current_company.id:
+                entry_form.add_error(
+                    "fiscal_year",
+                    "سال مالی انتخاب‌شده متعلق به شرکت فعال نیست.",
                 )
+            else:
+                lines = []
+                invalid_account = False
 
-                return redirect(
-                    "journal_entry_detail",
-                    pk=entry.pk,
-                )
+                for form in line_formset:
+                    cleaned = form.cleaned_data
 
-            except ValidationError as error:
-                entry_form.add_error(None, error)
+                    if not cleaned:
+                        continue
+
+                    account = cleaned.get("account")
+                    debit = cleaned.get("debit") or Decimal("0")
+                    credit = cleaned.get("credit") or Decimal("0")
+                    description = cleaned.get("description", "")
+
+                    if not account:
+                        continue
+
+                    if account.company_id != current_company.id:
+                        form.add_error(
+                            "account",
+                            "حساب انتخاب‌شده متعلق به شرکت فعال نیست.",
+                        )
+                        invalid_account = True
+                        continue
+
+                    lines.append({
+                        "account": account,
+                        "debit": debit,
+                        "credit": credit,
+                        "description": description,
+                    })
+
+                if not invalid_account:
+                    try:
+                        entry.fiscal_year = fiscal_year
+                        entry.date = entry_form.cleaned_data["date"]
+                        entry.description = entry_form.cleaned_data["description"]
+                        entry.reference = entry_form.cleaned_data["reference"]
+                        entry.save()
+
+                        entry.lines.all().delete()
+
+                        for line in lines:
+                            JournalEntryLine.objects.create(
+                                journal_entry=entry,
+                                account=line["account"],
+                                debit=line["debit"],
+                                credit=line["credit"],
+                                description=line["description"],
+                            )
+
+                        messages.success(
+                            request,
+                            "پیش‌نویس با موفقیت ویرایش شد."
+                        )
+
+                        return redirect(
+                            "journal_entry_detail",
+                            pk=entry.pk,
+                        )
+
+                    except ValidationError as error:
+                        entry_form.add_error(None, error)
 
     else:
         entry_form = JournalEntryForm(instance=entry)
@@ -290,7 +326,17 @@ def journal_entry_edit(request, pk):
         },
     )
 def journal_entry_post(request, pk):
-    entry = get_object_or_404(JournalEntry, pk=pk)
+    current_company = CompanyContext.get_current_company()
+
+    if current_company is None:
+        messages.error(request, "شرکت فعالی انتخاب نشده است.")
+        return redirect("organization:select_company")
+
+    entry = get_object_or_404(
+        JournalEntry,
+        pk=pk,
+        fiscal_year__company=current_company,
+    )
 
     if entry.status != JournalEntry.EntryStatus.DRAFT:
         messages.error(
@@ -324,8 +370,19 @@ def journal_entry_post(request, pk):
         )
 
     return redirect("journal_entry_detail", pk=entry.pk)
+
 def journal_entry_cancel(request, pk):
-    entry = get_object_or_404(JournalEntry, pk=pk)
+    current_company = CompanyContext.get_current_company()
+
+    if current_company is None:
+        messages.error(request, "شرکت فعالی انتخاب نشده است.")
+        return redirect("organization:select_company")
+
+    entry = get_object_or_404(
+        JournalEntry,
+        pk=pk,
+        fiscal_year__company=current_company,
+    )
 
     if entry.status != JournalEntry.EntryStatus.POSTED:
         messages.error(
@@ -494,15 +551,39 @@ def account_list(request):
         },
     )
 def trial_balance(request):
+    current_company = CompanyContext.get_current_company()
+
+    if current_company is None:
+        messages.error(request, "شرکت فعالی انتخاب نشده است.")
+        return redirect("organization:select_company")
+
     from_date = request.GET.get("from_date")
     to_date = request.GET.get("to_date")
     fiscal_year_id = request.GET.get("fiscal_year")
 
-    fiscal_years = FiscalYear.objects.order_by("-start_date")
+    fiscal_years = (
+        FiscalYear.objects
+        .filter(
+            company=current_company,
+            is_active=True,
+        )
+        .order_by("-start_date")
+    )
+
+    # اگر سال مالی انتخاب‌شده متعلق به شرکت فعال نباشد،
+    # آن را نادیده می‌گیریم.
+    if fiscal_year_id:
+        selected_fiscal_year = fiscal_years.filter(
+            id=fiscal_year_id
+        ).first()
+
+        if selected_fiscal_year is None:
+            fiscal_year_id = None
 
     accounts = (
         Account.objects
         .filter(
+            company=current_company,
             level=Account.AccountLevel.DETAIL,
             is_active=True,
         )
@@ -514,7 +595,10 @@ def trial_balance(request):
     if fiscal_year_id:
         opening_totals = (
             OpeningBalanceLine.objects
-            .filter(opening_balance__fiscal_year_id=fiscal_year_id)
+            .filter(
+                opening_balance__fiscal_year_id=fiscal_year_id,
+                opening_balance__fiscal_year__company=current_company,
+            )
             .values("account_id")
             .annotate(
                 total_debit=Sum("debit"),
@@ -530,7 +614,9 @@ def trial_balance(request):
         for item in opening_totals
     }
 
-    journal_filter = {}
+    journal_filter = {
+        "journal_entry__fiscal_year__company": current_company,
+    }
 
     if fiscal_year_id:
         journal_filter["journal_entry__fiscal_year_id"] = fiscal_year_id
@@ -544,8 +630,8 @@ def trial_balance(request):
     journal_totals = (
         JournalEntryLine.objects
         .filter(
-        journal_entry__status=JournalEntry.EntryStatus.POSTED,
-        **journal_filter,
+            journal_entry__status=JournalEntry.EntryStatus.POSTED,
+            **journal_filter,
         )
         .values("account_id")
         .annotate(
