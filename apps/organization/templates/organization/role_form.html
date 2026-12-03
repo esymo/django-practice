@@ -1,0 +1,89 @@
+{% extends "organization/organization_base.html" %}
+
+{% block organization_title %}
+{% if is_edit %}ویرایش نقش{% else %}ایجاد نقش{% endif %}
+{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    {% if is_edit %}ویرایش نقش{% else %}ایجاد نقش جدید{% endif %}
+                </h4>
+            </div>
+
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {{ form.non_field_errors }}
+                    </div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label class="form-label">نام نقش</label>
+                        {{ form.name }}
+                        {% for error in form.name.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">کد نقش</label>
+                        {{ form.code }}
+                        {% for error in form.code.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">توضیحات</label>
+                        {{ form.description }}
+                        {% for error in form.description.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">مجوزهای دسترسی</label>
+                        {{ form.permissions }}
+
+                        <div class="form-text">
+                            برای انتخاب چند مجوز، کلید Ctrl را نگه دار.
+                        </div>
+
+                        {% for error in form.permissions.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="form-check mb-4">
+                        {{ form.is_active }}
+                        <label class="form-check-label">
+                            نقش فعال باشد
+                        </label>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            {% if is_edit %}ذخیره تغییرات{% else %}ایجاد نقش{% endif %}
+                        </button>
+
+                        <a href="{% url 'organization:role_list' %}" class="btn btn-secondary">
+                            انصراف
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

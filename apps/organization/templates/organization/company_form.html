@@ -1,0 +1,87 @@
+{% extends "organization/organization_base.html" %}
+
+{% block organization_title %}
+{% if is_edit %}ویرایش شرکت{% else %}ایجاد شرکت جدید{% endif %}
+{% endblock %}
+
+{% block content %}
+
+<div class="mb-4">
+    <h2>
+        {% if is_edit %}ویرایش شرکت{% else %}ایجاد شرکت جدید{% endif %}
+    </h2>
+    <p class="text-muted">
+        اطلاعات هویتی و ثبتی شرکت را وارد کنید.
+    </p>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body" style="width: 30%">
+        <form method="post">
+            {% csrf_token %}
+
+            {% for field in form %}
+            <div class="mb-3">
+
+                {% if field.name == "is_active" %}
+                <div class="form-check">
+                    {{ field }}
+                    <label class="form-check-label" for="{{ field.id_for_label }}">
+                        فغال باشد
+                    </label>
+                </div>
+                {% else %}
+                <div class="form-box">
+                    <label class="form-label" for="{{ field.id_for_label }}">
+                        {% if field.name == "name" %}
+                        نام
+                        {% endif %}
+                        {% if field.name == "legal_name" %}
+                        نام حقوقی
+                        {% endif %}
+                        {% if field.name == "national_id" %}
+                        شناسه ملی
+                        {% endif %}
+                        {% if field.name == "economic_code" %}
+                        شناسه اقتصادی
+                        {% endif %}
+                        {% if field.name == "registration_number" %}
+                        شماره ثبت
+                        {% endif %}
+                    </label>
+                    {{ field }}
+                </div>
+                {% endif %}
+
+                {% if field.help_text %}
+                <div class="form-text">{{ field.help_text }}</div>
+                {% endif %}
+
+                {% for error in field.errors %}
+                <div class="text-danger small">{{ error }}</div>
+                {% endfor %}
+
+            </div>
+            {% endfor %}
+
+
+
+            {% for error in form.non_field_errors %}
+            <div class="alert alert-danger">{{ error }}</div>
+            {% endfor %}
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-success">
+                    ذخیره
+                </button>
+
+                <a href="{% url 'organization:company_list' %}" class="btn btn-secondary">
+                    انصراف
+                </a>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+{% endblock %}

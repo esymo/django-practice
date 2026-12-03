@@ -1,0 +1,96 @@
+{% extends "organization/organization_base.html" %}
+
+{% block organization_title %}
+مدیریت شرکت‌ها
+{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">شرکت‌ها</h2>
+        <p class="text-muted mb-0">
+            مدیریت شرکت‌های ثبت‌شده در سیستم
+        </p>
+    </div>
+
+    <a href="{% url 'organization:company_create' %}" class="btn btn-success">
+        + شرکت جدید
+    </a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+
+        {% if companies %}
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+
+                <thead>
+                    <tr>
+                        <th>نام شرکت</th>
+                        <th>نام حقوقی</th>
+                        <th>شناسه ملی</th>
+                        <th>کد اقتصادی</th>
+                        <th>وضعیت</th>
+                        <th class="text-end">عملیات</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for company in companies %}
+                    <tr>
+
+                        <td>
+                            <strong>{{ company.name }}</strong>
+                        </td>
+
+                        <td>
+                            {{ company.legal_name|default:"-" }}
+                        </td>
+
+                        <td>
+                            {{ company.national_id|default:"-" }}
+                        </td>
+
+                        <td>
+                            {{ company.economic_code|default:"-" }}
+                        </td>
+
+                        <td>
+                            {% if company.is_active %}
+                            <span class="badge bg-success">
+                                فعال
+                            </span>
+                            {% else %}
+                            <span class="badge bg-secondary">
+                                غیرفعال
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            <a href="{% url 'organization:company_edit' company.pk %}"
+                                class="btn btn-sm btn-outline-primary">
+                                ویرایش
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+
+        {% else %}
+
+        <div class="alert alert-info mb-0">
+            هنوز شرکتی ثبت نشده است.
+        </div>
+
+        {% endif %}
+
+    </div>
+</div>
+
+{% endblock %}

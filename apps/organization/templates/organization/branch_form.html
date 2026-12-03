@@ -1,0 +1,67 @@
+{% extends "organization/organization_base.html" %}
+
+{% block organization_title %}
+{% if is_edit %}ویرایش شعبه{% else %}ایجاد شعبه جدید{% endif %}
+{% endblock %}
+
+{% block content %}
+
+<div class="mb-4">
+    <h2>
+        {% if is_edit %}ویرایش شعبه{% else %}ایجاد شعبه جدید{% endif %}
+    </h2>
+    <p class="text-muted">
+        شرکت و اطلاعات شعبه را مشخص کنید.
+    </p>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+
+        <form method="post">
+            {% csrf_token %}
+
+            {% for field in form %}
+            <div class="mb-3">
+
+                {% if field.name == "is_active" %}
+                <div class="form-check">
+                    {{ field }}
+                    <label class="form-check-label" for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+                </div>
+                {% else %}
+                <label class="form-label" for="{{ field.id_for_label }}">
+                    {{ field.label }}
+                </label>
+                {{ field }}
+                {% endif %}
+
+                {% for error in field.errors %}
+                <div class="text-danger small">{{ error }}</div>
+                {% endfor %}
+
+            </div>
+            {% endfor %}
+
+            {% for error in form.non_field_errors %}
+            <div class="alert alert-danger">{{ error }}</div>
+            {% endfor %}
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-success">
+                    ذخیره
+                </button>
+
+                <a href="{% url 'organization:branch_list' %}" class="btn btn-secondary">
+                    انصراف
+                </a>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+{% endblock %}

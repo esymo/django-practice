@@ -1,0 +1,93 @@
+{% extends "organization/organization_base.html" %}
+
+{% block organization_title %}
+عضویت کاربران
+{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2>عضویت کاربران</h2>
+        <p class="text-muted mb-0"> مدیریت دسترسی کاربران به شرکت‌ها و شعب </p>
+    </div>
+    <a href="{% url 'organization:membership_create' %}" class="btn btn-success">
+        + عضویت جدید
+    </a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        {% if memberships %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>کاربر</th>
+                        <th>شرکت</th>
+                        <th>نقش</th>
+                        <th>شعب</th>
+                        <th>وضعیت</th>
+                        <th>عملیات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for membership in memberships %}
+                    <tr>
+                        <td>
+                            {{ membership.user.username }}
+                        </td>
+                        <td>
+                            {{ membership.company.name }}
+                        </td>
+                        <td>
+                            {{ membership.role.name }}
+                        </td>
+                        <td>
+                            {% if membership.branches.all %}
+                            {% for branch in membership.branches.all %}
+                            <span class="badge bg-secondary">
+                                {{ branch.name }}
+                            </span>
+                            {% empty %}
+                            <span class="text-muted">
+                                همه شعب
+                            </span>
+                            {% endfor %}
+                            {% else %}
+                            <span class="text-muted">
+                                همه شعب
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if membership.is_active %}
+                            <span class="badge bg-success">
+                                فعال
+                            </span>
+                            {% else %}
+                            <span class="badge bg-secondary">
+                                غیرفعال
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'organization:membership_edit' membership.pk %}"
+                                class="btn btn-sm btn-outline-primary">
+                                ویرایش
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="p-4 text-center text-muted">
+            هنوز هیچ عضویتی ثبت نشده است.
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

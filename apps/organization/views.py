@@ -2,14 +2,14 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.utils.http import url_has_allowed_host_and_scheme
 
-from apps.organization.models import Membership
+from apps.organization.models import Membership,Company,Branch,Role
 
 from django.http import HttpResponse, JsonResponse
 from apps.organization.context import CompanyContext
 from django.contrib.auth.models import User
 from django.shortcuts import get_object_or_404, render, redirect
 
-from .forms import UserCreateForm, UserEditForm
+from .forms import UserCreateForm, UserEditForm,CompanyForm,BranchForm,MembershipForm,RoleForm
 from django.contrib.auth import authenticate, login, logout
 
 
@@ -232,3 +232,354 @@ def logout_view(request):
         logout(request)
 
     return redirect("/")
+@login_required
+def company_list(request):
+    if not request.user.is_staff:
+        messages.error(
+            request,
+            "شما اجازه دسترسی به مدیریت شرکت‌ها را ندارید."
+        )
+        return redirect("/")
+
+    companies = Company.objects.all().order_by("name")
+
+    return render(
+        request,
+        "organization/company_list.html",
+        {"companies": companies},
+    )
+@login_required
+def company_create(request):
+    if not request.user.is_staff:
+        messages.error(
+            request,
+            "شما اجازه ایجاد شرکت را ندارید."
+        )
+        return redirect("organization:company_list")
+
+    if request.method == "POST":
+        form = CompanyForm(request.POST)
+
+        if form.is_valid():
+            company = form.save()
+
+            messages.success(
+                request,
+                f"شرکت «{company.name}» با موفقیت ایجاد شد."
+            )
+
+            return redirect("organization:company_list")
+
+    else:
+        form = CompanyForm()
+
+    return render(
+        request,
+        "organization/company_form.html",
+        {
+            "form": form,
+            "is_edit": False,
+        },
+    )
+@login_required
+def company_edit(request, pk):
+    if not request.user.is_staff:
+        messages.error(
+            request,
+            "شما اجازه ویرایش شرکت‌ها را ندارید."
+        )
+        return redirect("organization:company_list")
+
+    company = get_object_or_404(Company, pk=pk)
+
+    if request.method == "POST":
+        form = CompanyForm(request.POST, instance=company)
+
+        if form.is_valid():
+            company = form.save()
+
+            messages.success(
+                request,
+                f"اطلاعات شرکت «{company.name}» با موفقیت ویرایش شد."
+            )
+
+            return redirect("organization:company_list")
+
+    else:
+        form = CompanyForm(instance=company)
+
+    return render(
+        request,
+        "organization/company_form.html",
+        {
+            "form": form,
+            "company": company,
+            "is_edit": True,
+        },
+    )
+@login_required
+def branch_list(request):
+    if not request.user.is_staff:
+        messages.error(request, "شما اجازه مدیریت شعب را ندارید.")
+        return redirect("/")
+
+    branches = (
+        Branch.objects
+        .select_related("company")
+        .order_by("company__name", "name")
+    )
+
+    return render(
+        request,
+        "organization/branch_list.html",
+        {"branches": branches},
+    )
+
+
+@login_required
+def branch_create(request):
+    if not request.user.is_staff:
+        messages.error(request, "شما اجازه ایجاد شعبه را ندارید.")
+        return redirect("organization:branch_list")
+
+    if request.method == "POST":
+        form = BranchForm(request.POST)
+
+        if form.is_valid():
+            branch = form.save()
+
+            messages.success(
+                request,
+                f"شعبه «{branch.name}» با موفقیت ایجاد شد."
+            )
+            return redirect("organization:branch_list")
+
+    else:
+        form = BranchForm()
+
+    return render(
+        request,
+        "organization/branch_form.html",
+        {"form": form, "is_edit": False},
+    )
+@login_required
+def branch_edit(request, pk):
+    if not request.user.is_staff:
+        messages.error(request, "شما اجازه ویرایش شعب را ندارید.")
+        return redirect("organization:branch_list")
+
+    branch = get_object_or_404(Branch, pk=pk)
+
+    if request.method == "POST":
+        form = BranchForm(request.POST, instance=branch)
+
+        if form.is_valid():
+            branch = form.save()
+
+            messages.success(
+                request,
+                f"اطلاعات شعبه «{branch.name}» با موفقیت ویرایش شد."
+            )
+
+            return redirect("organization:branch_list")
+
+    else:
+        form = BranchForm(instance=branch)
+
+    return render(
+        request,
+        "organization/branch_form.html",
+        {
+            "form": form,
+            "branch": branch,
+            "is_edit": True,
+        },
+    )
+@login_required
+def membership_list(request):
+    if not request.user.is_staff:
+        messages.error(
+            request,
+            "شما اجازه مدیریت عضویت کاربران را ندارید."
+        )
+        return redirect("/")
+
+    memberships = (
+        Membership.objects
+        .select_related("user", "company", "role")
+        .prefetch_related("branches")
+        .order_by("company__name", "user__username")
+    )
+
+    return render(
+        request,
+        "organization/membership_list.html",
+        {"memberships": memberships},
+    )
+@login_required
+def membership_create(request):
+    if not request.user.is_staff:
+        messages.error(
+            request,
+            "شما اجازه ایجاد عضویت را ندارید."
+        )
+        return redirect("organization:membership_list")
+
+    if request.method == "POST":
+        form = MembershipForm(request.POST)
+
+        if form.is_valid():
+            membership = form.save()
+
+            messages.success(
+                request,
+                f"عضویت کاربر «{membership.user.username}» "
+                f"در شرکت «{membership.company.name}» با موفقیت ایجاد شد."
+            )
+
+            return redirect("organization:membership_list")
+
+    else:
+        form = MembershipForm()
+
+    return render(
+        request,
+        "organization/membership_form.html",
+        {
+            "form": form,
+            "is_edit": False,
+        },
+    )
+@login_required
+def membership_edit(request, pk):
+    if not request.user.is_staff:
+        messages.error(request, "شما اجازه ویرایش عضویت‌ها را ندارید.")
+        return redirect("organization:membership_list")
+
+    membership = get_object_or_404(
+        Membership.objects.select_related("user", "company", "role"),
+        pk=pk,
+    )
+
+    if request.method == "POST":
+        form = MembershipForm(request.POST, instance=membership)
+
+        if form.is_valid():
+            membership = form.save()
+
+            messages.success(
+                request,
+                f"عضویت کاربر «{membership.user.username}» با موفقیت ویرایش شد."
+            )
+
+            return redirect("organization:membership_list")
+    else:
+        form = MembershipForm(instance=membership)
+
+    return render(
+        request,
+        "organization/membership_form.html",
+        {
+            "form": form,
+            "membership": membership,
+            "is_edit": True,
+        },
+    )
+@login_required
+def company_branches(request, company_id):
+    if not request.user.is_staff:
+        return JsonResponse(
+            {"error": "دسترسی غیرمجاز"},
+            status=403,
+        )
+
+    branches = Branch.objects.filter(
+        company_id=company_id,
+        company__is_active=True,
+        is_active=True,
+    ).order_by("name")
+
+    data = [
+        {
+            "id": branch.id,
+            "name": branch.name,
+        }
+        for branch in branches
+    ]
+
+    return JsonResponse(data, safe=False)
+@login_required
+def role_list(request):
+    if not request.user.is_staff:
+        messages.error(request, "شما اجازه مدیریت نقش‌ها را ندارید.")
+        return redirect("/")
+
+    roles = Role.objects.prefetch_related("permissions").order_by("name")
+
+    return render(
+        request,
+        "organization/role_list.html",
+        {"roles": roles},
+    )
+
+
+@login_required
+def role_create(request):
+    if not request.user.is_staff:
+        messages.error(request, "شما اجازه ایجاد نقش را ندارید.")
+        return redirect("organization:role_list")
+
+    if request.method == "POST":
+        form = RoleForm(request.POST)
+
+        if form.is_valid():
+            role = form.save()
+
+            messages.success(
+                request,
+                f"نقش «{role.name}» با موفقیت ایجاد شد."
+            )
+
+            return redirect("organization:role_list")
+    else:
+        form = RoleForm()
+
+    return render(
+        request,
+        "organization/role_form.html",
+        {"form": form, "is_edit": False},
+    )
+
+
+@login_required
+def role_edit(request, pk):
+    if not request.user.is_staff:
+        messages.error(request, "شما اجازه ویرایش نقش‌ها را ندارید.")
+        return redirect("organization:role_list")
+
+    role = get_object_or_404(Role, pk=pk)
+
+    if request.method == "POST":
+        form = RoleForm(request.POST, instance=role)
+
+        if form.is_valid():
+            role = form.save()
+
+            messages.success(
+                request,
+                f"نقش «{role.name}» با موفقیت ویرایش شد."
+            )
+
+            return redirect("organization:role_list")
+    else:
+        form = RoleForm(instance=role)
+
+    return render(
+        request,
+        "organization/role_form.html",
+        {
+            "form": form,
+            "role": role,
+            "is_edit": True,
+        },
+    )

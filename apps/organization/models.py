@@ -84,6 +84,11 @@ class Membership(models.Model):
         on_delete=models.PROTECT,
         related_name="memberships",
     )
+    branches = models.ManyToManyField(
+        Branch,
+        blank=True,
+        related_name="memberships",
+    )
 
     is_active = models.BooleanField(default=True)
 

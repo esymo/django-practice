@@ -1,0 +1,77 @@
+{% extends "organization/organization_base.html" %}
+
+{% block organization_title %}
+مدیریت شعب
+{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">شعب شرکت‌ها</h2>
+        <p class="text-muted mb-0">
+            مدیریت شعب ثبت‌شده برای شرکت‌ها
+        </p>
+    </div>
+
+    <a href="{% url 'organization:branch_create' %}" class="btn btn-success">
+        + شعبه جدید
+    </a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+
+        {% if branches %}
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+
+                <thead>
+                    <tr>
+                        <th>شرکت</th>
+                        <th>نام شعبه</th>
+                        <th>کد شعبه</th>
+                        <th>وضعیت</th>
+                        <th class="text-end">عملیات</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for branch in branches %}
+                    <tr>
+                        <td>{{ branch.company.name }}</td>
+                        <td><strong>{{ branch.name }}</strong></td>
+                        <td>{{ branch.code }}</td>
+                        <td>
+                            {% if branch.is_active %}
+                            <span class="badge bg-success">فعال</span>
+                            {% else %}
+                            <span class="badge bg-secondary">غیرفعال</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            <a href="{% url 'organization:branch_edit' branch.pk %}"
+                                class="btn btn-sm btn-outline-primary">
+                                ویرایش
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+
+        {% else %}
+
+        <div class="alert alert-info mb-0">
+            هنوز شعبه‌ای ثبت نشده است.
+        </div>
+
+        {% endif %}
+
+    </div>
+</div>
+
+{% endblock %}

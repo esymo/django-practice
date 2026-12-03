@@ -22,10 +22,15 @@
                 کاربران
             </a>
 
-            <a href="{% url 'organization:select_company' %}" class="btn btn-outline-light btn-sm">
-                شرکت
+            <a href="{% url 'organization:company_list' %}" class="btn btn-outline-light btn-sm">
+                شرکت‌ها
             </a>
-
+            <a href="{% url 'organization:branch_list' %}" class="btn btn-outline-light btn-sm">
+                شعب
+            </a>
+            <a href="{% url 'organization:role_list' %}" class="btn btn-outline-light btn-sm">
+                نقش‌ها
+            </a>
             <a href="{% url 'accounting:journal_entry_list' %}" class="btn btn-outline-light btn-sm">
                 حسابداری
             </a>
